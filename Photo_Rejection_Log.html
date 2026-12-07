@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rejections Log - QA Hub</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2430; --muted:#5f6b7a; --line:#dde3ea;
+    --accent:#1f5fae; --accent-ink:#ffffff; --accent-soft:#e8f0fb;
+    --red:#b42318; --red-soft:#fdecea; --green:#137a3f; --green-soft:#e6f5ec;
+    --amber:#9a6700; --amber-soft:#fff4d6; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .app{max-width:1100px;margin:0 auto;padding:20px 18px 60px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  header.top h1{margin:0;font-size:22px;letter-spacing:.2px}
+  header.top .sub{color:var(--muted);font-size:13px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+  button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  button:hover{border-color:#b9c3cf}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.primary:hover{filter:brightness(1.08)}
+  button.danger{color:var(--red)}
+  button.danger:hover{border-color:var(--red);background:var(--red-soft)}
+  button.small{padding:5px 10px;font-size:12.5px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:16px}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:800px){.g4,.g3,.g2{grid-template-columns:1fr}}
+  label.f{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+  .hint{color:var(--muted);font-size:12.5px;margin:-2px 0 6px}
+  input[type=text],input[type=date],select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:84px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .step{border:1px solid var(--line);border-left:6px solid var(--sc,var(--accent));border-radius:var(--radius);padding:14px;margin-top:12px;background:var(--sb,#fbfcfd)}
+  .step-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;margin-bottom:4px;color:var(--sc,var(--ink))}
+  .num{width:24px;height:24px;border-radius:50%;background:var(--sc,var(--accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;flex:none}
+  .s1{--sc:#1f5fae;--sb:#eef4fc}
+  .s2{--sc:#c62828;--sb:#fdeeee}
+  .s3{--sc:#137a3f;--sb:#eaf6ef}
+  .s4{--sc:#7b3fb0;--sb:#f4eefb}
+  .step .drop{border-color:color-mix(in srgb,var(--sc) 45%,#fff)}
+  .step .drop strong{color:var(--sc)}
+  .step .drop:hover,.step .drop:focus,.step .drop.active{border-color:var(--sc)}
+  .step .drop.over{background:var(--sb);border-color:var(--sc)}
+  .step input:focus,.step select:focus,.step textarea:focus{border-color:var(--sc);outline-color:var(--sb)}
+  .s5{--sc:#3949ab;--sb:#eef0fb}
+  .s6{--sc:#c2410c;--sb:#fdf1ea}
+  .s7{--sc:#0e7490;--sb:#e8f6f9}
+  .s8{--sc:#b45309;--sb:#fdf5e6}
+  .fbox{border:1px solid var(--line);border-left:6px solid var(--sc);border-radius:var(--radius);padding:12px 14px;background:var(--sb)}
+  .fbox label.f{color:var(--sc)}
+  .fbox input:focus,.fbox select:focus{border-color:var(--sc);outline-color:var(--sb)}
+  .title-out{font-size:16px;font-weight:700;color:var(--sc);background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:42px}
+  .title-out.empty{color:var(--muted);font-weight:400;font-style:italic;font-size:14px}
+  .auto-tag{font-weight:400;font-size:11.5px;color:var(--muted);margin-left:6px}
+  .photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .photo-pair .step{display:flex;flex-direction:column}
+  @media (max-width:800px){.photo-pair{grid-template-columns:1fr}}
+  .range{display:flex;align-items:center;gap:6px}
+  .range span{color:var(--muted);font-size:12.5px}
+  .card.report{border-top:5px solid var(--accent)}
+  .card.formc{border-top:5px solid #7b3fb0}
+  .card.listc{border-top:5px solid #137a3f}
+  .entry{border-left:5px solid var(--amber)}
+  .entry.ok{border-left-color:var(--green)}
+  .req{color:var(--red);font-weight:700}
+  .drop{margin-top:8px;border:2px dashed #c4cdd8;border-radius:var(--radius);padding:16px;text-align:center;color:var(--muted);background:#fff;cursor:pointer;transition:.15s}
+  .drop:hover,.drop:focus{border-color:var(--accent);outline:none}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .drop.active{border-color:var(--accent)}
+  .drop strong{color:var(--accent)}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .thumb{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#eef1f5}
+  .thumb img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+  .thumb .x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1;padding:0;justify-content:center}
+  .none-box{margin-top:8px;padding:12px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-weight:600;font-size:13px}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px}
+  .stat b{font-size:15px}
+  .list-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .list-head input{max-width:280px}
+  .entry{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;background:#fff}
+  .entry.editing{outline:2px solid var(--accent)}
+  .e-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .e-title{font-weight:700;font-size:15px}
+  .meta{color:var(--muted);font-size:12.5px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:middle}
+  .b-ok{background:var(--green-soft);color:var(--green)}
+  .b-pend{background:var(--amber-soft);color:var(--amber)}
+  .e-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .e-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media (max-width:800px){.e-body{grid-template-columns:1fr}}
+  .e-sec h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .e-sec p{margin:0;white-space:pre-wrap}
+  .e-sec .thumbs{margin-top:4px}
+  .e-sec .thumb{width:80px;height:80px}
+  .full{grid-column:1/-1}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.show{opacity:1}
+  .overlay{position:fixed;inset:0;background:rgba(10,15,25,.8);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+  .overlay.show{display:flex}
+  .overlay img{max-width:95vw;max-height:90vh;border-radius:6px;background:#fff}
+  .modal{background:#fff;border-radius:var(--radius);padding:20px;max-width:440px;width:100%}
+  .modal p{margin:0 0 16px;white-space:pre-wrap}
+  .modal .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .save-state{font-size:12px;color:var(--muted)}
+
+  /* ---------- PRINT / PDF ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{margin:12mm}
+    body{background:#fff}
+    .app,.toast,.overlay{display:none !important}
+    #printArea{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <h1>Rejections Log</h1>
+      <div class="sub">Log rejected photos, the corrected photos, and the lesson learned. Export everything as one PDF or Word report. <span class="save-state" id="saveState"></span></div>
+    </div>
+    <div class="toolbar">
+      <a class="btn" href="tmobile.html" style="text-decoration:none">&#8592; T-Mobile Tools</a>
+      <button class="primary" id="btnPdf" title="Opens the print dialog. Choose 'Save as PDF'.">Export PDF</button>
+      <button class="primary" id="btnWord">Export Word</button>
+      <button id="btnBackup" title="Download all entries and photos as a .json file">Save Backup</button>
+      <button id="btnLoad" title="Load a backup .json file (yours or a teammate's)">Load Backup</button>
+      <button class="danger" id="btnClear">Clear All</button>
+      <input type="file" id="loadInput" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <!-- Report details -->
+  <section class="card report">
+    <h2>Report Details</h2>
+    <div class="grid g2">
+      <div class="fbox s5">
+        <label class="f" for="mMarket">Market</label>
+        <input type="text" id="mMarket" list="marketList" placeholder="Pick from the list or type a market">
+        <datalist id="marketList"></datalist>
+      </div>
+      <div class="fbox s6">
+        <label class="f" for="mFrom">Review Period</label>
+        <div class="range"><input type="date" id="mFrom" title="From"><span>to</span><input type="date" id="mTo" title="To"></div>
+      </div>
+      <div class="fbox s1 full">
+        <label class="f">Report Title <span class="auto-tag">auto-filled from Market + Review Period</span></label>
+        <div class="title-out" id="mTitleOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Entry form -->
+  <section class="card formc" id="formCard">
+    <h2 id="formTitle">Add New Rejection</h2>
+
+    <div class="grid g2">
+      <div class="fbox s7"><label class="f" for="fSite">Site / Job ID</label><input type="text" id="fSite" placeholder="e.g., SITE-12345 or WO number"></div>
+      <div class="fbox s8">
+        <label class="f" for="fCat">Rejection Category</label>
+        <input type="text" id="fCat" list="catList" placeholder="Pick or type a category">
+        <datalist id="catList">
+          <option value="Photo Quality (Blurry / Dark / Cropped)">
+          <option value="Missing Required Photo">
+          <option value="Wrong Angle / Framing">
+          <option value="Label / Tag Missing or Not Legible">
+          <option value="Incorrect Photo/Document Uploaded">
+          <option value="Wrong Location / Asset">
+          <option value="Measurement / Footage Not Visible">
+          <option value="Redline / As-Built Mismatch">
+          <option value="Incomplete Documentation">
+          <option value="Safety / PPE">
+          <option value="Other">
+        </datalist>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <div class="step s1">
+      <div class="step-title"><span class="num">1</span> Rejection Comment <span class="req">*</span></div>
+      <div class="hint">Copy the reviewer's rejection comment exactly as received.</div>
+      <textarea id="fReason" placeholder="e.g., Photo rejected – strand tag is not legible and footage marker is not visible."></textarea>
+    </div>
+
+    <div class="photo-pair">
+    <!-- 2 -->
+    <div class="step s2">
+      <div class="step-title"><span class="num">2</span> Rejected Photo (Marked)</div>
+      <div class="hint">Upload the photo or document that was rejected, with the reviewer's markings if available.</div>
+      <select id="fRejStatus">
+        <option value="attached">Attach marked photo / document</option>
+        <option value="none">No Photo/Document Uploaded</option>
+      </select>
+      <div id="rejZoneWrap">
+        <div class="drop" id="rejZone" tabindex="0">
+          <strong>Click to upload</strong>, drag &amp; drop, or click here and press <b>Ctrl+V</b> to paste a screenshot
+          <input type="file" id="rejInput" accept="image/*" multiple hidden>
+        </div>
+        <div class="thumbs" id="rejThumbs"></div>
+      </div>
+      <div class="none-box" id="rejNone" hidden>No Photo/Document Uploaded</div>
+    </div>
+
+    <!-- 3 -->
+    <div class="step s3">
+      <div class="step-title"><span class="num">3</span> Corrected Photo</div>
+      <div class="hint">Upload the retaken or corrected photo or document that resolves the rejection.</div>
+      <select id="fCorStatus">
+        <option value="attached">Attach corrected photo / document</option>
+        <option value="none">No Corrected Photo/Document Yet</option>
+      </select>
+      <div id="corZoneWrap">
+        <div class="drop" id="corZone" tabindex="0">
+          <strong>Click to upload</strong>, drag &amp; drop, or click here and press <b>Ctrl+V</b> to paste a screenshot
+          <input type="file" id="corInput" accept="image/*" multiple hidden>
+        </div>
+        <div class="thumbs" id="corThumbs"></div>
+      </div>
+      <div class="none-box" id="corNone" hidden>No Corrected Photo/Document Yet</div>
+    </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="step s4">
+      <div class="step-title"><span class="num">4</span> Lesson Learned &amp; Corrective Action</div>
+      <div class="grid g2" style="margin-top:6px">
+        <div>
+          <label class="f" for="fCheck">What Should Have Been Checked</label>
+          <div class="hint">The QA check that was missed before the photo was submitted.</div>
+          <textarea id="fCheck" placeholder="e.g., Confirm the strand tag is readable and the footage marker is in frame before uploading."></textarea>
+        </div>
+        <div>
+          <label class="f" for="fAction">What Should Have Been Done (Corrective Action)</label>
+          <div class="hint">How to fix it and how to stop it from happening again.</div>
+          <textarea id="fAction" placeholder="e.g., Retake the photo closer with flash on and the tag facing the camera. Add 'tag legible' to the pre-upload checklist."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button id="btnCancel" hidden>Cancel Edit</button>
+      <button id="btnReset">Clear Form</button>
+      <button class="primary" id="btnSave">+ Add Rejection</button>
+    </div>
+  </section>
+
+  <!-- List -->
+  <section class="card listc">
+    <div class="list-head">
+      <div>
+        <h2 style="margin:0 0 6px">Logged Rejections</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <input type="text" id="search" placeholder="Search by site, category, or comment…">
+    </div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="lightbox"><img id="lightImg" alt=""></div>
+<div class="overlay" id="modalWrap"><div class="modal"><p id="modalMsg"></p><div class="row" id="modalBtns"></div></div></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const escBr = s => esc(s).replace(/\r?\n/g,"<br>");
+  const fmtDate = s => { if(!s) return ""; const [y,m,d]=s.split("-"); const mo=["January","February","March","April","May","June","July","August","September","October","November","December"][+m-1]; return mo? `${mo} ${+d}, ${y}` : s; };
+  const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  function thisWeek(){ const d=new Date(); const mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7)); const fri=new Date(mon); fri.setDate(mon.getDate()+4); return [iso(mon),iso(fri)]; }
+  const fmtRange = (a,b) => a&&b ? (a===b? fmtDate(a) : `${fmtDate(a)} to ${fmtDate(b)}`) : fmtDate(a||b);
+  const periodTag = () => { const m=state.meta; return (m.dateFrom||today())+(m.dateTo&&m.dateTo!==m.dateFrom?"_to_"+m.dateTo:""); };
+  const slug = s => (String(s||"Rejection").trim().replace(/[\/]/g,"-").replace(/[^A-Za-z0-9 _-]+/g,"").replace(/\s+/g,"_")) || "report";
+  function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
+  function choose(msg, buttons){
+    return new Promise(res=>{
+      $("modalMsg").textContent=msg; const row=$("modalBtns"); row.innerHTML="";
+      buttons.forEach(b=>{ const el=document.createElement("button"); el.textContent=b.label; if(b.cls) el.className=b.cls;
+        el.onclick=()=>{ $("modalWrap").classList.remove("show"); res(b.value); }; row.appendChild(el); });
+      $("modalWrap").classList.add("show");
+    });
+  }
+
+  // ---------- storage (IndexedDB autosave) ----------
+  const DB="photoRejectionLog", ST="kv";
+  let dbOk=true;
+  function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB,1); r.onupgradeneeded=()=>r.result.createObjectStore(ST); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+  async function idbGet(k){ const db=await idb(); return new Promise((res,rej)=>{ const q=db.transaction(ST).objectStore(ST).get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
+  async function idbSet(k,v){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction(ST,"readwrite"); tx.objectStore(ST).put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+  let saveTimer=null;
+  function persist(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      if(!dbOk) return;
+      try{ await idbSet("state", state); $("saveState").textContent="· Autosaved"; }
+      catch(e){ dbOk=false; $("saveState").textContent="· Autosave unavailable, use Save Backup"; }
+    },400);
+  }
+
+  // ---------- state ----------
+  const [wkFrom,wkTo]=thisWeek();
+  let state = { meta:{ title:"", market:"", dateFrom:wkFrom, dateTo:wkTo }, entries:[] };
+  let draft = blankDraft();
+  let editingId = null;
+  let activeZone = null;
+
+  function blankDraft(){ return { id:null, siteId:"", category:"", reason:"", rejStatus:"attached", rejImages:[], corStatus:"attached", corImages:[], shouldCheck:"", correctiveAction:"" }; }
+
+  // ---------- images ----------
+  function readImage(file){
+    return new Promise((res,rej)=>{
+      const fr=new FileReader();
+      fr.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const max=1600; let w=img.naturalWidth, h=img.naturalHeight; const s=Math.min(1, max/Math.max(w,h));
+          w=Math.round(w*s); h=Math.round(h*s);
+          const c=document.createElement("canvas"); c.width=w; c.height=h;
+          const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+          res({ id:uid(), name:file.name||"pasted-image.jpg", data:c.toDataURL("image/jpeg",0.85), w, h });
+        };
+        img.onerror=()=>rej(new Error("Not a readable image"));
+        img.src=fr.result;
+      };
+      fr.onerror=()=>rej(fr.error);
+      fr.readAsDataURL(file);
+    });
+  }
+  async function addFiles(which, files){
+    const list=[...files].filter(f=>f.type.startsWith("image/"));
+    if(!list.length){ toast("Only image files can be added (use a screenshot for documents)."); return; }
+    for(const f of list){
+      try{ draft[which+"Images"].push(await readImage(f)); } catch(e){ toast("Could not read "+(f.name||"image")); }
+    }
+    draft[which+"Status"]="attached"; $(which==="rej"?"fRejStatus":"fCorStatus").value="attached";
+    renderDraftImages(); toast(list.length+" image"+(list.length>1?"s":"")+" added");
+  }
+  function thumbHTML(img, removable, which){
+    return `<div class="thumb"><img src="${img.data}" data-full="1" alt="${esc(img.name)}" title="${esc(img.name)}">${removable?`<button class="x" data-rm="${which}:${img.id}" title="Remove">✕</button>`:""}</div>`;
+  }
+  function renderDraftImages(){
+    $("rejThumbs").innerHTML = draft.rejImages.map(i=>thumbHTML(i,true,"rej")).join("");
+    $("corThumbs").innerHTML = draft.corImages.map(i=>thumbHTML(i,true,"cor")).join("");
+    syncStatusUI();
+  }
+  function syncStatusUI(){
+    const rn=$("fRejStatus").value==="none", cn=$("fCorStatus").value==="none";
+    $("rejZoneWrap").hidden=rn; $("rejNone").hidden=!rn;
+    $("corZoneWrap").hidden=cn; $("corNone").hidden=!cn;
+  }
+  function setupZone(which){
+    const zone=$(which+"Zone"), input=$(which+"Input");
+    zone.addEventListener("click",()=>{ setActive(which); input.click(); });
+    zone.addEventListener("focus",()=>setActive(which));
+    zone.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); input.click(); } });
+    input.addEventListener("change",()=>{ addFiles(which,input.files); input.value=""; });
+    ["dragenter","dragover"].forEach(ev=>zone.addEventListener(ev,e=>{ e.preventDefault(); zone.classList.add("over"); }));
+    ["dragleave","drop"].forEach(ev=>zone.addEventListener(ev,e=>{ e.preventDefault(); zone.classList.remove("over"); }));
+    zone.addEventListener("drop",e=>{ setActive(which); if(e.dataTransfer.files.length) addFiles(which,e.dataTransfer.files); });
+  }
+  function setActive(which){ activeZone=which; $("rejZone").classList.toggle("active",which==="rej"); $("corZone").classList.toggle("active",which==="cor"); }
+  document.addEventListener("paste",e=>{
+    const items=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith("image/"));
+    if(!items.length) return;
+    const tag=(document.activeElement?.tagName||"").toLowerCase();
+    if(!activeZone && (tag==="textarea"||tag==="input")) return;
+    e.preventDefault();
+    const which=activeZone||"rej";
+    const files=items.map((it,i)=>{ const f=it.getAsFile(); return new File([f],`pasted-${Date.now()}-${i}.png`,{type:f.type}); });
+    addFiles(which, files);
+  });
+  document.addEventListener("click",e=>{
+    const rm=e.target.closest("[data-rm]");
+    if(rm){ e.stopPropagation(); const [w,id]=rm.dataset.rm.split(":"); draft[w+"Images"]=draft[w+"Images"].filter(i=>i.id!==id); renderDraftImages(); return; }
+    const img=e.target.closest("img[data-full]");
+    if(img){ e.stopPropagation(); $("lightImg").src=img.src; $("lightbox").classList.add("show"); return; }
+    if(!e.target.closest(".drop") && !e.target.closest("#rejZoneWrap") && !e.target.closest("#corZoneWrap")) setActive(null);
+  });
+  $("lightbox").addEventListener("click",()=>$("lightbox").classList.remove("show"));
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("lightbox").classList.remove("show"); });
+
+  // ---------- form ----------
+  const fieldMap={ fSite:"siteId", fCat:"category", fReason:"reason", fCheck:"shouldCheck", fAction:"correctiveAction" };
+  function loadDraftToForm(){
+    for(const [el,key] of Object.entries(fieldMap)) $(el).value=draft[key]||"";
+    $("fRejStatus").value=draft.rejStatus; $("fCorStatus").value=draft.corStatus;
+    renderDraftImages();
+    $("formTitle").textContent = editingId ? `Editing Rejection #${state.entries.findIndex(x=>x.id===editingId)+1}` : "Add New Rejection";
+    $("btnSave").textContent = editingId ? "Update Rejection" : "+ Add Rejection";
+    $("btnCancel").hidden = !editingId;
+  }
+  function readForm(){
+    for(const [el,key] of Object.entries(fieldMap)) draft[key]=$(el).value.trim();
+    draft.rejStatus=$("fRejStatus").value; draft.corStatus=$("fCorStatus").value;
+  }
+  $("fRejStatus").addEventListener("change",syncStatusUI);
+  $("fCorStatus").addEventListener("change",syncStatusUI);
+
+  $("btnSave").addEventListener("click",()=>{
+    readForm();
+    if(!draft.reason){ toast("Please enter the rejection comment (item 1)."); $("fReason").focus(); return; }
+    if(draft.rejStatus==="attached" && !draft.rejImages.length) draft.rejStatus="none";
+    if(draft.corStatus==="attached" && !draft.corImages.length) draft.corStatus="none";
+    if(draft.rejStatus==="none") draft.rejImages=[];
+    if(draft.corStatus==="none") draft.corImages=[];
+    const entry=JSON.parse(JSON.stringify(draft));
+    if(editingId){
+      const i=state.entries.findIndex(x=>x.id===editingId);
+      entry.id=editingId; state.entries[i]=entry; toast(`Rejection #${i+1} updated`);
+    } else {
+      entry.id=uid(); state.entries.push(entry); toast(`Rejection #${state.entries.length} added`);
+    }
+    editingId=null; draft=blankDraft(); loadDraftToForm(); persist(); renderList();
+  });
+  $("btnReset").addEventListener("click",()=>{ const keep=editingId; draft=blankDraft(); draft.id=keep; loadDraftToForm(); });
+  $("btnCancel").addEventListener("click",()=>{ editingId=null; draft=blankDraft(); loadDraftToForm(); renderList(); });
+
+  // ---------- list ----------
+  function renderStats(){
+    const n=state.entries.length, done=state.entries.filter(e=>e.corStatus==="attached").length;
+    $("stats").innerHTML=`<span class="stat">Total <b>${n}</b></span><span class="stat">Corrected <b style="color:var(--green)">${done}</b></span><span class="stat">Pending correction <b style="color:var(--amber)">${n-done}</b></span>`;
+  }
+  function renderList(){
+    renderStats();
+    const q=$("search").value.trim().toLowerCase();
+    const list=$("list");
+    if(!state.entries.length){ list.innerHTML=`<div class="empty">No rejections logged yet. Fill in the form above and click <b>+ Add Rejection</b>.</div>`; return; }
+    const rows=state.entries.map((e,i)=>({e,i})).filter(({e})=>!q || [e.siteId,e.category,e.reason,e.shouldCheck,e.correctiveAction].join(" ").toLowerCase().includes(q));
+    if(!rows.length){ list.innerHTML=`<div class="empty">No matches for "${esc(q)}".</div>`; return; }
+    list.innerHTML=rows.map(({e,i})=>{
+      const ok=e.corStatus==="attached";
+      const meta=[e.siteId&&("Site: "+esc(e.siteId)), e.category&&esc(e.category)].filter(Boolean).join(" · ");
+      const imgs=(arr,status,noneTxt)=> status==="attached"&&arr.length ? `<div class="thumbs">${arr.map(x=>thumbHTML(x,false)).join("")}</div>` : `<p class="meta"><i>${noneTxt}</i></p>`;
+      return `<div class="entry ${ok?"ok":""} ${editingId===e.id?"editing":""}">
+        <div class="e-top">
+          <div><span class="e-title">Rejection #${i+1}</span><span class="badge ${ok?"b-ok":"b-pend"}">${ok?"Corrected":"Pending correction"}</span><div class="meta">${meta||"&nbsp;"}</div></div>
+          <div class="e-actions">
+            <button class="small" data-act="edit" data-id="${e.id}">Edit</button>
+            <button class="small" data-act="dup" data-id="${e.id}">Duplicate</button>
+            <button class="small" data-act="up" data-id="${e.id}" ${i===0?"disabled":""} title="Move up">↑</button>
+            <button class="small" data-act="down" data-id="${e.id}" ${i===state.entries.length-1?"disabled":""} title="Move down">↓</button>
+            <button class="small danger" data-act="del" data-id="${e.id}">Delete</button>
+          </div>
+        </div>
+        <div class="e-body">
+          <div class="e-sec full"><h4>1. Rejection Comment</h4><p>${esc(e.reason)}</p></div>
+          <div class="e-sec"><h4>2. Rejected Photo (Marked)</h4>${imgs(e.rejImages,e.rejStatus,"No Photo/Document Uploaded")}</div>
+          <div class="e-sec"><h4>3. Corrected Photo</h4>${imgs(e.corImages,e.corStatus,"No Corrected Photo/Document Yet")}</div>
+          <div class="e-sec"><h4>4a. What Should Have Been Checked</h4><p>${esc(e.shouldCheck)||'<span class="meta">-</span>'}</p></div>
+          <div class="e-sec"><h4>4b. Corrective Action</h4><p>${esc(e.correctiveAction)||'<span class="meta">-</span>'}</p></div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+  $("search").addEventListener("input",renderList);
+  $("list").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-act]"); if(!b) return;
+    const i=state.entries.findIndex(x=>x.id===b.dataset.id); if(i<0) return;
+    const act=b.dataset.act;
+    if(act==="edit"){ editingId=state.entries[i].id; draft=JSON.parse(JSON.stringify(state.entries[i])); loadDraftToForm(); renderList(); $("formCard").scrollIntoView({behavior:"smooth"}); return; }
+    if(act==="dup"){ const c=JSON.parse(JSON.stringify(state.entries[i])); c.id=uid(); state.entries.splice(i+1,0,c); toast("Duplicated as #"+(i+2)); }
+    if(act==="up"&&i>0){ [state.entries[i-1],state.entries[i]]=[state.entries[i],state.entries[i-1]]; }
+    if(act==="down"&&i<state.entries.length-1){ [state.entries[i+1],state.entries[i]]=[state.entries[i],state.entries[i+1]]; }
+    if(act==="del"){
+      const ok=await choose(`Delete Rejection #${i+1}? This cannot be undone.`,[{label:"Cancel",value:false},{label:"Delete",value:true,cls:"danger"}]);
+      if(!ok) return;
+      if(editingId===state.entries[i].id){ editingId=null; draft=blankDraft(); loadDraftToForm(); }
+      state.entries.splice(i,1); toast("Rejection deleted");
+    }
+    persist(); renderList();
+  });
+
+  // ---------- meta ----------
+  const MARKETS=[
+    "AMERICAN TOWERS/T-MOBILE/LA-AL",
+    "ERICSSON/T-MOBILE/BAWA",
+    "ERICSSON/T-MOBILE/CAR (NCAR - STS)","ERICSSON/T-MOBILE/CAR (NCAR - TSC)",
+    "ERICSSON/T-MOBILE/CAR (SCAR - STS)","ERICSSON/T-MOBILE/CAR (SCAR - TSC)",
+    "ERICSSON/T-MOBILE/CFL (Orlando)","ERICSSON/T-MOBILE/CFL (Tampa)",
+    "ERICSSON/T-MOBILE/NE","ERICSSON/T-MOBILE/NFL","ERICSSON/T-MOBILE/NTX",
+    "ERICSSON/T-MOBILE/GA","ERICSSON/T-MOBILE/GA - Microwave",
+    "ERICSSON/T-MOBILE/PA (STS)","ERICSSON/T-MOBILE/PA (TSC)","ERICSSON/T-MOBILE/PA - Microwave",
+    "ERICSSON/T-MOBILE/SFL","ERICSSON/T-MOBILE/STX (TSC)","ERICSSON/T-MOBILE/UPNY",
+    "ERICSSON/T-MOBILE/VA (STS)","ERICSSON/T-MOBILE/VA (TSC)",
+    "ERICSSON/T-MOBILE/WV","ERICSSON/T-MOBILE/WV - Microwave",
+    "T-MOBILE/BAWA (SITE LINK)","T-MOBILE/CAR (NextEdge)","T-MOBILE/SOVA (SPECTRA)",
+    "T-MOBILE/STX (MASTEC)","T-MOBILE/PA (SWARTLEY)","T-MOBILE/VA (SWARTLEY)"
+  ];
+  $("marketList").innerHTML=MARKETS.map(m=>`<option value="${esc(m)}">`).join("");
+  const mdy = s => { if(!s) return ""; const [y,m,d]=s.split("-"); return `${m}/${d}/${y}`; };
+  function buildTitle(){
+    const m=state.meta, a=mdy(m.dateFrom), b=mdy(m.dateTo);
+    const range = a&&b ? (a===b?a:`${a}-${b}`) : (a||b);
+    return [m.market, range, "Rejection"].filter(Boolean).join(" ");
+  }
+  function updateTitle(){
+    state.meta.title=buildTitle();
+    const out=$("mTitleOut");
+    if(state.meta.market){ out.textContent=state.meta.title; out.classList.remove("empty"); }
+    else { out.textContent="Select a Market to build the title, e.g. T-MOBILE/STX (MASTEC) 12/07/2026-12/11/2026 Rejection"; out.classList.add("empty"); }
+  }
+  const metaMap={ mMarket:"market", mFrom:"dateFrom", mTo:"dateTo" };
+  function loadMeta(){ for(const [el,k] of Object.entries(metaMap)) $(el).value=state.meta[k]||""; updateTitle(); }
+  for(const [el,k] of Object.entries(metaMap)) $(el).addEventListener("input",()=>{ state.meta[k]=$(el).value.trim(); updateTitle(); persist(); });
+
+  // ---------- report builder (shared by PDF + Word) ----------
+  // mode: "print" uses embedded images; "word" uses MHTML part references
+  function buildReport(mode){
+    const m=state.meta, parts=[];
+    const n=state.entries.length, done=state.entries.filter(e=>e.corStatus==="attached").length;
+    const F='font-family:Calibri,"Segoe UI",Arial,sans-serif;';
+    const lab='font-size:9pt;font-weight:bold;text-transform:uppercase;color:#1f5fae;letter-spacing:.3px;margin:8px 0 3px;';
+    const box='border:1px solid #cfd6df;padding:6px 8px;font-size:10.5pt;';
+    const noneCell='background:#fff4d6;color:#9a6700;font-weight:bold;padding:14px;text-align:center;font-size:10pt;border:1px solid #f0d98a;';
+    let imgN=0;
+    const imgTag=(img)=>{
+      const maxW=mode==="word"?300:330, maxH=mode==="word"?300:330;
+      const s=Math.min(1,maxW/img.w,maxH/img.h), w=Math.round(img.w*s), h=Math.round(img.h*s);
+      if(mode==="word"){
+        imgN++; const loc=`file:///C:/rejection_report_files/image${imgN}.jpg`;
+        parts.push({loc, data:img.data.split(",")[1]});
+        return `<p style="margin:0 0 6px"><img src="${loc}" width="${w}" height="${h}"></p>`;
+      }
+      return `<div style="margin:0 0 6px"><img src="${img.data}" style="width:${w}px;max-width:100%;height:auto;border:1px solid #cfd6df"></div>`;
+    };
+    const cell=(arr,status,noneTxt)=> status==="attached"&&arr.length ? arr.map(imgTag).join("") : `<div style="${noneCell}">${noneTxt}</div>`;
+
+    let html=`<div style="${F}color:#1c2430">
+      <h1 style="font-size:18pt;margin:0 0 4px;color:#1c2430">${esc(m.title||"Photo Rejection Report")}</h1>
+      <table style="border-collapse:collapse;font-size:10pt;margin:0 0 6px" cellpadding="2">
+        ${m.market?`<tr><td style="color:#5f6b7a;padding-right:12px">Market</td><td><b>${esc(m.market)}</b></td></tr>`:""}
+        ${(m.dateFrom||m.dateTo)?`<tr><td style="color:#5f6b7a;padding-right:12px">Review Period</td><td><b>${fmtRange(m.dateFrom,m.dateTo)}</b></td></tr>`:""}
+        <tr><td style="color:#5f6b7a;padding-right:12px">Summary</td><td><b>${n}</b> rejection${n===1?"":"s"} · <b>${done}</b> corrected · <b>${n-done}</b> pending correction</td></tr>
+      </table>
+      <hr style="border:none;border-top:2px solid #1f5fae;margin:6px 0 12px">`;
+
+    state.entries.forEach((e,i)=>{
+      const ok=e.corStatus==="attached";
+      const meta=[e.siteId&&("Site/Job ID: <b>"+esc(e.siteId)+"</b>"), e.category&&("Category: <b>"+esc(e.category)+"</b>")].filter(Boolean).join(" &nbsp;|&nbsp; ");
+      html+=`<div class="p-entry" style="margin:0 0 18px;${mode==="print"?"break-inside:avoid;page-break-inside:avoid;":""}">
+        <table width="100%" style="border-collapse:collapse;background:#e8f0fb;" cellpadding="6"><tr>
+          <td style="font-size:12pt;font-weight:bold;color:#1f5fae">Rejection #${i+1}</td>
+          <td style="text-align:right;font-size:9.5pt;font-weight:bold;color:${ok?"#137a3f":"#9a6700"}">${ok?"CORRECTED":"PENDING CORRECTION"}</td>
+        </tr></table>
+        ${meta?`<div style="font-size:9.5pt;color:#3b4654;margin:5px 0 2px">${meta}</div>`:""}
+        <div style="${lab}">1. Rejection Comment</div>
+        <div style="${box}">${escBr(e.reason)}</div>
+        <table width="100%" style="border-collapse:collapse;margin-top:8px" cellpadding="6">
+          <tr>
+            <td width="50%" style="${lab}border:1px solid #cfd6df;background:#fdecea;color:#b42318">2. Rejected Photo (Marked)</td>
+            <td width="50%" style="${lab}border:1px solid #cfd6df;background:#e6f5ec;color:#137a3f">3. Corrected Photo</td>
+          </tr>
+          <tr>
+            <td width="50%" valign="top" style="border:1px solid #cfd6df;vertical-align:top">${cell(e.rejImages,e.rejStatus,"No Photo/Document Uploaded")}</td>
+            <td width="50%" valign="top" style="border:1px solid #cfd6df;vertical-align:top">${cell(e.corImages,e.corStatus,"No Corrected Photo/Document Yet")}</td>
+          </tr>
+        </table>
+        <div style="${lab}">4a. What Should Have Been Checked</div>
+        <div style="${box}">${escBr(e.shouldCheck)||"-"}</div>
+        <div style="${lab}">4b. What Should Have Been Done (Corrective Action)</div>
+        <div style="${box}">${escBr(e.correctiveAction)||"-"}</div>
+      </div>`;
+    });
+    html+=`</div>`;
+    return {html, parts};
+  }
+
+  // ---------- exports ----------
+  $("btnPdf").addEventListener("click",()=>{
+    if(!state.entries.length){ toast("Add at least one rejection first."); return; }
+    $("printArea").innerHTML=buildReport("print").html;
+    const old=document.title; document.title=slug(state.meta.title);
+    const imgs=[...$("printArea").querySelectorAll("img")];
+    Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;}))).then(()=>{
+      setTimeout(()=>{ window.print(); document.title=old; },100);
+    });
+    toast('In the print dialog, choose "Save as PDF".');
+  });
+
+  function b64utf8(str){ const bytes=new TextEncoder().encode(str); let bin=""; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(bin); }
+  const wrap76 = s => s.replace(/.{1,76}/g,"$&\r\n");
+  $("btnWord").addEventListener("click",()=>{
+    if(!state.entries.length){ toast("Add at least one rejection first."); return; }
+    const {html,parts}=buildReport("word");
+    const doc=`<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${esc(state.meta.title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page Section1{size:8.5in 11.0in;margin:0.6in 0.6in 0.6in 0.6in;} div.Section1{page:Section1;} body{font-family:Calibri,Arial,sans-serif;}</style>
+</head><body><div class="Section1">${html}</div></body></html>`;
+    const B="----=_NextPart_PhotoRejection_"+uid();
+    let mht=`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n`;
+    mht+=`--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/rejection_report.htm\r\n\r\n${wrap76(b64utf8(doc))}\r\n`;
+    parts.forEach(p=>{ mht+=`--${B}\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: base64\r\nContent-Location: ${p.loc}\r\n\r\n${wrap76(p.data)}\r\n`; });
+    mht+=`--${B}--\r\n`;
+    download(new Blob([mht],{type:"application/msword"}), slug(state.meta.title)+".doc");
+    toast("Word file downloaded");
+  });
+
+  function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
+
+  $("btnBackup").addEventListener("click",()=>{
+    download(new Blob([JSON.stringify({app:"PhotoRejectionLog",version:1,...state})],{type:"application/json"}), slug(state.meta.title)+"_backup_"+today()+".json");
+    toast("Backup downloaded");
+  });
+  $("btnLoad").addEventListener("click",()=>$("loadInput").click());
+  $("loadInput").addEventListener("change",async()=>{
+    const f=$("loadInput").files[0]; $("loadInput").value=""; if(!f) return;
+    let data; try{ data=JSON.parse(await f.text()); }catch(e){ toast("That file is not a valid backup."); return; }
+    if(!data||!Array.isArray(data.entries)){ toast("That file is not a Photo Rejection Log backup."); return; }
+    const n=data.entries.length;
+    const choice=await choose(`This backup has ${n} rejection${n===1?"":"s"}.\nDo you want to add them to your current list or replace it?`,
+      [{label:"Cancel",value:null},{label:"Replace current list",value:"replace",cls:"danger"},{label:"Add to current list",value:"merge",cls:"primary"}]);
+    if(!choice) return;
+    const incoming=data.entries.map(e=>({...blankDraft(),...e,id:uid()}));
+    if(choice==="replace"){ state.entries=incoming; if(data.meta) state.meta={...state.meta,...data.meta}; loadMeta(); }
+    else state.entries=state.entries.concat(incoming);
+    editingId=null; draft=blankDraft(); loadDraftToForm(); persist(); renderList();
+    toast(`${n} rejection${n===1?"":"s"} loaded`);
+  });
+  $("btnClear").addEventListener("click",async()=>{
+    if(!state.entries.length){ toast("Nothing to clear."); return; }
+    const ok=await choose("Clear ALL logged rejections? Consider saving a backup first. This cannot be undone.",[{label:"Cancel",value:false},{label:"Clear All",value:true,cls:"danger"}]);
+    if(!ok) return;
+    state.entries=[]; editingId=null; draft=blankDraft(); loadDraftToForm(); persist(); renderList(); toast("All rejections cleared");
+  });
+
+  // ---------- init ----------
+  setupZone("rej"); setupZone("cor");
+  (async()=>{
+    try{ const saved=await idbGet("state"); if(saved&&saved.entries){ state={meta:{...state.meta,...saved.meta},entries:saved.entries}; delete state.meta.date; delete state.meta.project; delete state.meta.preparedBy; } }
+    catch(e){ dbOk=false; $("saveState").textContent="· Autosave unavailable, use Save Backup"; }
+    loadMeta(); loadDraftToForm(); renderList();
+  })();
+})();
+</script>
+</body>
+</html>
